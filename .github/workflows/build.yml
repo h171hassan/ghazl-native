@@ -27,6 +27,9 @@ jobs:
           mkdir -p app
           unzip -o "$(ls -t *.zip | head -1)" -d app
           cp -r /tmp/scaffold/android app/android
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
+          sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
+          grep -n "compileSdk" app/android/app/build.gradle.kts app/android/app/build.gradle || true
 
       - name: Dependencies
         working-directory: app
