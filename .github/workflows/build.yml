@@ -21,6 +21,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Fetch app source from issue
+        run: |
+          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/1" -o /tmp/issue.json
+          jq -r '.body' /tmp/issue.json | tr -d '\n' | base64 -d > app-source.zip
+          echo "40e5fa244e7ab6cc52b3cefab688ed2478a7b50d02f765cba02c801a0b7dbf6b  app-source.zip" | sha256sum -c -
+
       - name: Scaffold android and unpack source
         run: |
           flutter create --platforms=android --project-name ghazl_native /tmp/scaffold
