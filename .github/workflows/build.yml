@@ -1,8 +1,6 @@
 name: build-apk2
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -27,9 +25,8 @@ jobs:
         run: |
           flutter create --platforms=android --project-name ghazl_native /tmp/scaffold
           mkdir -p app
-          if [ -f "source (2).zip" ]; then Z="source (2).zip"; else Z="source.zip"; fi
-          echo "using $Z"
-          unzip -o "$Z" -d app
+          test -f app-source.zip
+          unzip -o app-source.zip -d app
           cp -r /tmp/scaffold/android app/android
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
@@ -102,8 +99,8 @@ jobs:
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Ghazl Native v0.1.${{ github.run_number }}
+          tag_name: v0.1.6
+          name: Ghazl Native v0.1.6
           body: APK release build from commit ${{ github.sha }}
           files: app/build/app/outputs/flutter-apk/*.apk
 
