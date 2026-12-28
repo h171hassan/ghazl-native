@@ -27,7 +27,9 @@ jobs:
         run: |
           flutter create --platforms=android --project-name ghazl_native /tmp/scaffold
           mkdir -p app
-          unzip -o "$(ls -t *.zip | head -1)" -d app
+          if [ -f "source (2).zip" ]; then Z="source (2).zip"; else Z="source.zip"; fi
+          echo "using $Z"
+          unzip -o "$Z" -d app
           cp -r /tmp/scaffold/android app/android
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
@@ -45,6 +47,34 @@ jobs:
           print('desugaring patched')
           PY
           grep -n "CoreLibraryDesugaring\|coreLibraryDesugaring" app/android/app/build.gradle.kts
+
+      - name: Add Android permissions
+        run: |
+          python3 - <<'PY2'
+          p = 'app/android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          perms = [
+              'INTERNET',
+              'POST_NOTIFICATIONS',
+              'VIBRATE',
+              'WAKE_LOCK',
+              'USE_FULL_SCREEN_INTENT',
+              'FOREGROUND_SERVICE',
+              'FOREGROUND_SERVICE_PHONE_CALL',
+              'MANAGE_OWN_CALLS',
+          ]
+          lines = ''.join(
+              '    <uses-permission android:name="android.permission.%s"/>\n' % n
+              for n in perms if 'android.permission.%s"' % n not in s
+          )
+          if lines:
+              idx = s.index('<manifest')
+              end = s.index('>', idx) + 1
+              s = s[:end] + '\n' + lines + s[end:]
+              open(p, 'w').write(s)
+          print('permissions now:')
+          print(s[:1200])
+          PY2
 
       - name: Disable release lint
         run: |
