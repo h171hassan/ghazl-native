@@ -1,0 +1,46 @@
+name: build-apk2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Scaffold android and unpack source
+        run: |
+          flutter create --platforms=android --project-name ghazl_native /tmp/scaffold
+          mkdir -p app
+          unzip -o "$(ls -t *.zip | head -1)" -d app
+          cp -r /tmp/scaffold/android app/android
+
+      - name: Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build APK
+        working-directory: app
+        run: flutter build apk --release --split-per-abi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghazl-apk
+          path: app/build/app/outputs/flutter-apk/*.apk
