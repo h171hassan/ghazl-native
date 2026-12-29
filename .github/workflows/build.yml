@@ -36,10 +36,10 @@ jobs:
             jq -s '.[0] + .[1]' /tmp/issues.json /tmp/page.json > /tmp/merged.json 2>/dev/null || cp /tmp/page.json /tmp/merged.json
             mv /tmp/merged.json /tmp/issues.json
           done
-          jq -r '[.[] | select(.title | startswith("APP-SRC-054-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-055-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.[] | select(.title | startswith("APP-SRC-054-"))] | length' /tmp/issues.json)" = "8" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.[] | select(.title | startswith("APP-SRC-055-"))] | length' /tmp/issues.json)" = "8" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -56,6 +56,8 @@ jobs:
           test -f app/lib/features/settings/app_settings_screen.dart
           cp -r /tmp/scaffold/android app/android
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' app/android/app/build.gradle.kts || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' app/android/app/build.gradle || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
 
       - name: Decode release keystore
@@ -283,14 +285,14 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.2.0 --dart-define=APP_VERSION=2.2.0 --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.3.0 --dart-define=APP_VERSION=2.3.0 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2.0
-          name: Ghazl Management v2.2.0
+          tag_name: v2.3.0
+          name: Ghazl Management v2.3.0
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
