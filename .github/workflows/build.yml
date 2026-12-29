@@ -76,6 +76,9 @@ jobs:
           grep -n 'signingConfigs\|create("release")\|getByName' app/android/app/build.gradle.kts || true
           grep -q 'create("release")' app/android/app/build.gradle.kts || (echo 'SIGNING BLOCK MISSING'; exit 1)
           grep -q 'signingConfig = signingConfigs.getByName("release")' app/android/app/build.gradle.kts || (echo 'RELEASE SIGNING NOT WIRED'; exit 1)
+          sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' app/android/app/build.gradle.kts || true
+          if grep -q 'signingConfig = signingConfigs.getByName("debug")' app/android/app/build.gradle.kts; then echo 'DEBUG SIGNING STILL PRESENT'; exit 1; fi
+          grep -n 'applicationId\|targetSdk\|compileSdk' app/android/app/build.gradle.kts | head -10
 
       - name: Enable core library desugaring
         run: |
@@ -210,14 +213,14 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.0.0 --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.0.1 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.0
-          name: Ghazl Management v2.0.0
+          tag_name: v2.0.1
+          name: Ghazl Management v2.0.1
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
