@@ -28,7 +28,7 @@ jobs:
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
-          jq -r '[.[] | select(.title | startswith("APP-SRC-026-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-027-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
 
@@ -48,6 +48,46 @@ jobs:
           cp -r /tmp/scaffold/android app/android
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
+
+      - name: Decode release keystore
+        run: |
+          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/key.json
+          jq -r '[.[] | select(.title | startswith("APP-KEY-01"))] | sort_by(.title) | .[].body' /tmp/key.json | tr -d '\n' | base64 -d > app/android/ghazl-release.jks
+          ls -l app/android/ghazl-release.jks
+
+      - name: Configure release signing
+        run: |
+          cat > app/android/key.properties <<'KP'
+          storeFile=ghazl-release.jks
+          storePassword=7wzA0Qp5HiAnkfaQlCK392Jj
+          keyAlias=ghazl
+          keyPassword=7wzA0Qp5HiAnkfaQlCK392Jj
+          KP
+          python3 - <<'PYS'
+          p = 'app/android/app/build.gradle.kts'
+          s = open(p).read()
+          if 'signingConfigs' not in s:
+              lines = [
+                  '    signingConfigs {',
+                  '        create("release") {',
+                  '            val f = rootProject.file("key.properties")',
+                  '            val props = java.util.Properties()',
+                  '            if (f.exists()) f.inputStream().use { props.load(it) }',
+                  '            storeFile = rootProject.file(props.getProperty("storeFile") ?: "ghazl-release.jks")',
+                  '            storePassword = props.getProperty("storePassword")',
+                  '            keyAlias = props.getProperty("keyAlias")',
+                  '            keyPassword = props.getProperty("keyPassword")',
+                  '        }',
+                  '    }',
+                  '']
+              s = s.replace('    buildTypes {', "\n".join(lines) + '    buildTypes {', 1)
+          s = s.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")')
+          open(p, 'w').write(s)
+          print('signing configured')
+          PYS
+          grep -n "signingConfig" app/android/app/build.gradle.kts | head
 
       - name: Enable core library desugaring
         run: |
@@ -181,15 +221,19 @@ jobs:
 
       - name: Build APK
         working-directory: app
-        run: flutter build apk --release --split-per-abi
+        run: |
+          flutter build apk --release --split-per-abi --build-name=0.2.7 --build-number=${{ github.run_number }}
+          cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.6
-          name: Ghazl Management v0.2.6
+          tag_name: v0.2.7
+          name: Ghazl Management v0.2.7
           body: APK release build from commit ${{ github.sha }}
-          files: app/build/app/outputs/flutter-apk/*.apk
+          files: |
+            app/build/app/outputs/flutter-apk/*.apk
+            app/build/app/outputs/flutter-apk/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
