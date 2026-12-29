@@ -127,6 +127,7 @@ jobs:
               'FOREGROUND_SERVICE',
               'FOREGROUND_SERVICE_PHONE_CALL',
               'MANAGE_OWN_CALLS',
+          'RECORD_AUDIO',
           ]
           lines = ''.join(
               '    <uses-permission android:name="android.permission.%s"/>\n' % n
