@@ -28,7 +28,7 @@ jobs:
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
-          jq -r '[.[] | select(.title | startswith("APP-SRC-021-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-022-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
 
@@ -43,6 +43,7 @@ jobs:
           test -f app/lib/features/quality/quality_screen.dart
           test -f app/lib/features/team/team_screen.dart
           test -f app/lib/features/calc/calc_screen.dart
+          test -f app/lib/features/auth/register_screen.dart
           cp -r /tmp/scaffold/android app/android
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
@@ -184,8 +185,8 @@ jobs:
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.1
-          name: Ghazl Management v0.2.1
+          tag_name: v0.2.2
+          name: Ghazl Management v0.2.2
           body: APK release build from commit ${{ github.sha }}
           files: app/build/app/outputs/flutter-apk/*.apk
 
