@@ -28,7 +28,7 @@ jobs:
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
-          jq -r '[.[] | select(.title | startswith("APP-SRC-018-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-019-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
 
@@ -89,6 +89,32 @@ jobs:
           print(s[:1200])
           PY2
 
+      - name: Set application id and app name
+        run: |
+          OLD=com.example.ghazl_native
+          NEW=com.ghazl.factory
+          sed -i "s/$OLD/$NEW/g" app/android/app/build.gradle.kts
+          sed -i "s/$OLD/$NEW/g" app/android/app/build.gradle || true
+          if [ -d "app/android/app/src/main/kotlin/com/example/ghazl_native" ]; then
+            mkdir -p app/android/app/src/main/kotlin/com/ghazl/factory
+            mv app/android/app/src/main/kotlin/com/example/ghazl_native/MainActivity.kt app/android/app/src/main/kotlin/com/ghazl/factory/MainActivity.kt
+            sed -i "s/package $OLD/package $NEW/" app/android/app/src/main/kotlin/com/ghazl/factory/MainActivity.kt
+          fi
+          if [ -d "app/android/app/src/main/java/com/example/ghazl_native" ]; then
+            mkdir -p app/android/app/src/main/java/com/ghazl/factory
+            mv app/android/app/src/main/java/com/example/ghazl_native/MainActivity.java app/android/app/src/main/java/com/ghazl/factory/MainActivity.java
+            sed -i "s/package $OLD/package $NEW/" app/android/app/src/main/java/com/ghazl/factory/MainActivity.java
+          fi
+          python3 - <<'PY3'
+          import re
+          p = 'app/android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          s = re.sub(r'android:label="[^"]*"', 'android:label="Ghazl Management"', s)
+          open(p, 'w').write(s)
+          print([l for l in s.splitlines() if 'android:label' in l])
+          PY3
+          grep -n "applicationId\|namespace" app/android/app/build.gradle.kts
+
       - name: Disable release lint
         run: |
           python3 - <<'PY2'
@@ -115,8 +141,8 @@ jobs:
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.8
-          name: Ghazl Native v0.1.8
+          tag_name: v0.1.9
+          name: Ghazl Management v0.1.9
           body: APK release build from commit ${{ github.sha }}
           files: app/build/app/outputs/flutter-apk/*.apk
 
