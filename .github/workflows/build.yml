@@ -59,38 +59,23 @@ jobs:
 
       - name: Configure release signing
         run: |
-          cat > app/android/key.properties <<'KP'
-          storeFile=ghazl-release.jks
-          storePassword=7wzA0Qp5HiAnkfaQlCK392Jj
-          keyAlias=ghazl
-          keyPassword=7wzA0Qp5HiAnkfaQlCK392Jj
-          KP
-          python3 - <<'PYS'
-          import re
-          p = 'app/android/app/build.gradle.kts'
-          s = open(p).read()
-          if 'signingConfigs' not in s:
-              block = ('\n    signingConfigs {\n'
-                       '        create("release") {\n'
-                       '            val f = rootProject.file("key.properties")\n'
-                       '            val props = java.util.Properties()\n'
-                       '            if (f.exists()) f.inputStream().use { props.load(it) }\n'
-                       '            storeFile = rootProject.file(props.getProperty("storeFile") ?: "ghazl-release.jks")\n'
-                       '            storePassword = props.getProperty("storePassword")\n'
-                       '            keyAlias = props.getProperty("keyAlias")\n'
-                       '            keyPassword = props.getProperty("keyPassword")\n'
-                       '        }\n'
-                       '    }\n')
-              m = re.search(r'android\s*\{', s)
-              s = s[:m.end()] + block + s[m.end():]
-          s = s.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")')
-          if 'signingConfig = signingConfigs.getByName("release")' not in s:
-              s = re.sub(r'(release\s*\{)', r'\1\n            signingConfig = signingConfigs.getByName("release")', s, count=1)
-          open(p, 'w').write(s)
-          print('signing configured')
-          PYS
-          sed -n '1,40p' app/android/app/build.gradle.kts
-          grep -n "signingConfig" app/android/app/build.gradle.kts | head
+          cat > /tmp/signing.kts <<'KTS'
+              signingConfigs {
+                  create("release") {
+                      storeFile = rootProject.file("ghazl-release.jks")
+                      storePassword = "7wzA0Qp5HiAnkfaQlCK392Jj"
+                      keyAlias = "ghazl"
+                      keyPassword = "7wzA0Qp5HiAnkfaQlCK392Jj"
+                  }
+              }
+          KTS
+          awk 'BEGIN{done=0} /^android \{/ && !done {print; while ((getline line < "/tmp/signing.kts") > 0) print line; done=1; next} {print}' app/android/app/build.gradle.kts > /tmp/bg.kts
+          mv /tmp/bg.kts app/android/app/build.gradle.kts
+          sed -i 's/signingConfig = signingConfigs.getByName("debug")/signingConfig = signingConfigs.getByName("release")/' app/android/app/build.gradle.kts
+          echo '--- signing check ---'
+          grep -n 'signingConfigs\|create("release")\|getByName' app/android/app/build.gradle.kts || true
+          grep -q 'create("release")' app/android/app/build.gradle.kts || (echo 'SIGNING BLOCK MISSING'; exit 1)
+          grep -q 'signingConfig = signingConfigs.getByName("release")' app/android/app/build.gradle.kts || (echo 'RELEASE SIGNING NOT WIRED'; exit 1)
 
       - name: Enable core library desugaring
         run: |
@@ -225,14 +210,14 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=0.2.9 --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=0.2.10 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.9
-          name: Ghazl Management v0.2.9
+          tag_name: v0.2.10
+          name: Ghazl Management v0.2.10
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
