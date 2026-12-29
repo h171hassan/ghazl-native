@@ -28,7 +28,7 @@ jobs:
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
-          jq -r '[.[] | select(.title | startswith("APP-SRC-028-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-029-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
 
@@ -66,27 +66,30 @@ jobs:
           keyPassword=7wzA0Qp5HiAnkfaQlCK392Jj
           KP
           python3 - <<'PYS'
+          import re
           p = 'app/android/app/build.gradle.kts'
           s = open(p).read()
           if 'signingConfigs' not in s:
-              lines = [
-                  '    signingConfigs {',
-                  '        create("release") {',
-                  '            val f = rootProject.file("key.properties")',
-                  '            val props = java.util.Properties()',
-                  '            if (f.exists()) f.inputStream().use { props.load(it) }',
-                  '            storeFile = rootProject.file(props.getProperty("storeFile") ?: "ghazl-release.jks")',
-                  '            storePassword = props.getProperty("storePassword")',
-                  '            keyAlias = props.getProperty("keyAlias")',
-                  '            keyPassword = props.getProperty("keyPassword")',
-                  '        }',
-                  '    }',
-                  '']
-              s = s.replace('    buildTypes {', "\n".join(lines) + '    buildTypes {', 1)
+              block = ('\n    signingConfigs {\n'
+                       '        create("release") {\n'
+                       '            val f = rootProject.file("key.properties")\n'
+                       '            val props = java.util.Properties()\n'
+                       '            if (f.exists()) f.inputStream().use { props.load(it) }\n'
+                       '            storeFile = rootProject.file(props.getProperty("storeFile") ?: "ghazl-release.jks")\n'
+                       '            storePassword = props.getProperty("storePassword")\n'
+                       '            keyAlias = props.getProperty("keyAlias")\n'
+                       '            keyPassword = props.getProperty("keyPassword")\n'
+                       '        }\n'
+                       '    }\n')
+              m = re.search(r'android\s*\{', s)
+              s = s[:m.end()] + block + s[m.end():]
           s = s.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")')
+          if 'signingConfig = signingConfigs.getByName("release")' not in s:
+              s = re.sub(r'(release\s*\{)', r'\1\n            signingConfig = signingConfigs.getByName("release")', s, count=1)
           open(p, 'w').write(s)
           print('signing configured')
           PYS
+          sed -n '1,40p' app/android/app/build.gradle.kts
           grep -n "signingConfig" app/android/app/build.gradle.kts | head
 
       - name: Enable core library desugaring
@@ -222,14 +225,14 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=0.2.8 --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=0.2.9 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.8
-          name: Ghazl Management v0.2.8
+          tag_name: v0.2.9
+          name: Ghazl Management v0.2.9
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
