@@ -28,7 +28,7 @@ jobs:
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
-          jq -r '[.[] | select(.title | startswith("APP-SRC-036-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-037-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
 
@@ -210,14 +210,14 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=1.0.3 --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=1.0.4 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
-          name: Ghazl Management v1.0.3
+          tag_name: v1.0.4
+          name: Ghazl Management v1.0.4
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
