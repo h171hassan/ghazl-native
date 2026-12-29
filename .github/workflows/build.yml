@@ -59,6 +59,66 @@ jobs:
           if 'coreLibraryDesugaring' not in s:
               s = s.rstrip() + '\n\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
           open(p, 'w').write(s)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fetch app source from issue
+        run: |
+          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
+          jq -r '[.[] | select(.title | startswith("APP-SRC-025-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+            | tr -d '\n' | base64 -d > app-source.zip
+          unzip -l app-source.zip | tail -4
+
+      - name: Scaffold android and unpack source
+        run: |
+          flutter create --platforms=android --project-name ghazl_native /tmp/scaffold
+          mkdir -p app
+          test -f app-source.zip
+          unzip -o app-source.zip -d app
+          test -f app/lib/features/messages/messages_screen.dart
+          test -f app/lib/features/ops/ops_screen.dart
+          test -f app/lib/features/quality/quality_screen.dart
+          test -f app/lib/features/team/team_screen.dart
+          test -f app/lib/features/calc/calc_screen.dart
+          test -f app/lib/features/auth/register_screen.dart
+          test -f app/lib/features/settings/app_settings_screen.dart
+          cp -r /tmp/scaffold/android app/android
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' app/android/app/build.gradle.kts || true
+          sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
+
+      - name: Enable core library desugaring
+        run: |
+          python3 - <<'PY'
+          p = 'app/android/app/build.gradle.kts'
+          s = open(p).read()
+          if 'isCoreLibraryDesugaringEnabled' not in s:
+              s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+          if 'coreLibraryDesugaring' not in s:
+              s = s.rstrip() + '\n\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+          open(p, 'w').write(s)
           print('desugaring patched')
           PY
           grep -n "CoreLibraryDesugaring\|coreLibraryDesugaring" app/android/app/build.gradle.kts
