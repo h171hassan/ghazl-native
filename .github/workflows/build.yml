@@ -36,10 +36,10 @@ jobs:
             jq -s '.[0] + .[1]' /tmp/issues.json /tmp/page.json > /tmp/merged.json 2>/dev/null || cp /tmp/page.json /tmp/merged.json
             mv /tmp/merged.json /tmp/issues.json
           done
-          jq -r '[.[] | select(.title | startswith("APP-SRC-052-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-054-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.[] | select(.title | startswith("APP-SRC-052-"))] | length' /tmp/issues.json)" = "8" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.[] | select(.title | startswith("APP-SRC-054-"))] | length' /tmp/issues.json)" = "8" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
