@@ -28,7 +28,7 @@ jobs:
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=50&sort=created&direction=desc" -o /tmp/issues.json
-          jq -r '[.[] | select(.title | startswith("APP-SRC-019-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          jq -r '[.[] | select(.title | startswith("APP-SRC-020-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
 
@@ -115,6 +115,48 @@ jobs:
           PY3
           grep -n "applicationId\|namespace" app/android/app/build.gradle.kts
 
+      - name: Add Firebase config and plugin
+        run: |
+          cat > app/android/app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "902598798409",
+              "project_id": "ghazl-management",
+              "storage_bucket": "ghazl-management.firebasestorage.app"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:902598798409:android:372ea92443848ef6712398",
+                  "android_client_info": {"package_name": "com.ghazl.factory"}
+                },
+                "oauth_client": [],
+                "api_key": [{"current_key": "AIzaSyCIDbEzsrwGyUUvGa6lbBjy_4E6i9jsKGY"}],
+                "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+          python3 - <<'PY4'
+          p = 'app/android/settings.gradle.kts'
+          s = open(p).read()
+          if 'google-services' not in s:
+              i = s.rindex(')')
+              s = s[:i] + '    id("com.google.gms.google-services") version "4.4.2" apply false\n' + s[i:]
+              open(p, 'w').write(s)
+          p = 'app/android/app/build.gradle.kts'
+          s = open(p).read()
+          if 'google-services' not in s:
+              i = s.index('plugins {')
+              j = s.index('}', i)
+              s = s[:j] + '    id("com.google.gms.google-services")\n' + s[j:]
+              open(p, 'w').write(s)
+          print('firebase plugin wired')
+          PY4
+          head -20 app/android/settings.gradle.kts
+          head -12 app/android/app/build.gradle.kts
+
       - name: Disable release lint
         run: |
           python3 - <<'PY2'
@@ -141,8 +183,8 @@ jobs:
       - name: Publish release with APKs
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.9
-          name: Ghazl Management v0.1.9
+          tag_name: v0.2.0
+          name: Ghazl Management v0.2.0
           body: APK release build from commit ${{ github.sha }}
           files: app/build/app/outputs/flutter-apk/*.apk
 
