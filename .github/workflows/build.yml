@@ -10,6 +10,10 @@ on:
         type: choice
         options: ['false', 'true']
         default: 'false'
+      factory_build_number:
+        description: 'رقم بناء تطبيق الشركات (فاضي = رقم التشغيل). استخدمه لإعادة إنتاج نسخة مطابقة لملف سابق'
+        type: string
+        default: ''
 
 jobs:
   apk:
@@ -350,7 +354,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.7.5 --dart-define=APP_VERSION=2.7.5 --build-number=${{ github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.7.5 --dart-define=APP_VERSION=2.7.5 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
