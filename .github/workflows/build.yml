@@ -10,6 +10,11 @@ on:
         type: choice
         options: ['false', 'true']
         default: 'false'
+      cleanup_artifacts:
+        description: 'امسح ملفات الرفع الزيادة من المستودع (artifacts/v275)'
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
       restore_factory_asset:
         description: 'رجّع ملف v2.7.5 الأصلي (dc5f866c…) مكان الموجود في الريل'
         type: choice
@@ -27,6 +32,21 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cleanup stray artifacts
+        if: ${{ github.event.inputs.cleanup_artifacts == 'true' }}
+        run: |
+          git config user.email ci@ghazl.local
+          git config user.name ghazl-ci
+          git rm -r --ignore-unmatch artifacts/v275 || true
+          rm -rf artifacts/v275
+          if git diff --cached --quiet && git diff --quiet; then
+            echo 'nothing to clean'
+          else
+            git commit -m 'cleanup: remove stray upload artifacts' || true
+            git push origin HEAD:main || true
+          fi
+          ls artifacts 2>/dev/null || echo 'artifacts dir gone'
 
       - uses: actions/setup-java@v4
         with:
