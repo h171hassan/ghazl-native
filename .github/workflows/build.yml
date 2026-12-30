@@ -25,21 +25,15 @@ jobs:
 
       - name: Fetch app source from issue
         run: |
-          # Paginate the issues list (per_page=100, 3 pages = 300 issues) instead of
-          # reading only the newest 50: source parts and the keystore must be found
-          # even after many issues were created.
-          : > /tmp/issues.json
-          for page in 1 2 3; do
-            curl -sS -H "Authorization: Bearer ${{ github.token }}" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=100&page=$page&sort=created&direction=desc" -o /tmp/page.json
-            jq -s '.[0] + .[1]' /tmp/issues.json /tmp/page.json > /tmp/merged.json 2>/dev/null || cp /tmp/page.json /tmp/merged.json
-            mv /tmp/merged.json /tmp/issues.json
-          done
-          jq -r '[.[] | select(.title | startswith("APP-SRC-079-"))] | sort_by(.title) | .[].body' /tmp/issues.json \
+          # Search by title instead of paging the newest 300 issues: the repo passed 400
+          # issues, so older source parts (and the keystore issue) fell outside that window.
+          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-079&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-079-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.[] | select(.title | startswith("APP-SRC-079-"))] | length' /tmp/issues.json)" = "9" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-079-"))] | length' /tmp/src.json)" = "9" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -75,17 +69,12 @@ jobs:
           git push origin HEAD:source --force || true
       - name: Decode release keystore
         run: |
-          if [ ! -s /tmp/issues.json ]; then
-            : > /tmp/issues.json
-            for page in 1 2 3; do
-              curl -sS -H "Authorization: Bearer ${{ github.token }}" \
-                -H "Accept: application/vnd.github+json" \
-                "https://api.github.com/repos/${{ github.repository }}/issues?state=all&per_page=100&page=$page&sort=created&direction=desc" -o /tmp/page.json
-              jq -s '.[0] + .[1]' /tmp/issues.json /tmp/page.json > /tmp/merged.json 2>/dev/null || cp /tmp/page.json /tmp/merged.json
-              mv /tmp/merged.json /tmp/issues.json
-            done
-          fi
-          jq -r '[.[] | select(.title | startswith("APP-KEY-02"))] | sort_by(.title) | .[].body' /tmp/issues.json | tr -d '\n' | base64 -d > app/android/ghazl-release.jks
+          # The keystore lives in issue #77 (APP-KEY-02). Fetch it by number: it is far
+          # outside the newest-300-issue window, which is why this file came out empty.
+          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/77" -o /tmp/key.json
+          jq -r '.body' /tmp/key.json | tr -d '\n' | base64 -d > app/android/ghazl-release.jks
           ls -l app/android/ghazl-release.jks
           test -s app/android/ghazl-release.jks || (echo 'KEYSTORE EMPTY'; exit 1)
 
