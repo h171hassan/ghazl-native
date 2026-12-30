@@ -72,11 +72,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-115&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-115-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-117&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-117-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-115-"))] | length' /tmp/src.json)" = "15" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-117-"))] | length' /tmp/src.json)" = "15" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -191,6 +191,40 @@ jobs:
           print('permissions now:')
           print(s[:1200])
           PY2
+
+      - name: Notification icon and defaults
+        run: |
+          mkdir -p app/android/app/src/main/res/drawable app/android/app/src/main/res/values
+          cat > app/android/app/src/main/res/drawable/ic_stat_ghazl.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M12,3a6,6 0,0 1,6 6v3.6l1.8,1.8v1.1H4.2v-1.1L6,12.6V9a6,6 0,0 1,6 -6zM9.6,17.4h4.8a2.4,2.4 0,0 1,-4.8 0z"/>
+          </vector>
+          XML
+          cat > app/android/app/src/main/res/values/colors.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ghazl_notification">#1F3A5F</color>
+          </resources>
+          XML
+          python3 - <<'PY3'
+          p = 'app/android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          meta = (
+              '        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_ghazl" />\n'
+              '        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/ghazl_notification" />\n'
+          )
+          if 'default_notification_icon' not in s:
+              i = s.rindex('</application>')
+              s = s[:i] + meta + s[i:]
+              open(p, 'w').write(s)
+          print('notification icon meta added:', 'default_notification_icon' in s)
+          PY3
 
       - name: Set application id and app name
         run: |
