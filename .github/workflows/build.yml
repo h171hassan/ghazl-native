@@ -29,11 +29,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-087&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-087-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-088&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-088-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-087-"))] | length' /tmp/src.json)" = "9" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-088-"))] | length' /tmp/src.json)" = "9" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -68,25 +68,24 @@ jobs:
           git commit -m 'mirror app source' || true
           git push origin HEAD:source --force || true
       - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.APP_KEYSTORE_B64 }}
         run: |
-          # The keystore lives in issue #77 (APP-KEY-02). Fetch it by number: it is far
-          # outside the newest-300-issue window, which is why this file came out empty.
-          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/issues/77" -o /tmp/key.json
-          jq -r '.body' /tmp/key.json | tr -d '\n' | base64 -d > app/android/ghazl-release.jks
+          # The keystore lives in the Actions secret APP_KEYSTORE_B64 (moved out of issue #77).
+          printf %s "$KEYSTORE_B64" | tr -d "\n" | base64 -d > app/android/ghazl-release.jks
           ls -l app/android/ghazl-release.jks
-          test -s app/android/ghazl-release.jks || (echo 'KEYSTORE EMPTY'; exit 1)
+          test -s app/android/ghazl-release.jks || (echo "KEYSTORE EMPTY"; exit 1)
 
       - name: Configure release signing
-        run: |
-          cat > /tmp/signing.kts <<'KTS'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+          cat > /tmp/signing.kts <<KTS
               signingConfigs {
                   create("release") {
                       storeFile = rootProject.file("ghazl-release.jks")
-                      storePassword = "7wzA0Qp5HiAnkfaQlCK392Jj"
+                      storePassword = "$KEYSTORE_PASSWORD"
                       keyAlias = "ghazl"
-                      keyPassword = "7wzA0Qp5HiAnkfaQlCK392Jj"
+                      keyPassword = "$KEYSTORE_PASSWORD"
                   }
               }
           KTS
