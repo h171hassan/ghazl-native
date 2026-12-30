@@ -79,6 +79,7 @@ jobs:
       - name: Configure release signing
         env:
           KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+        run: |
           cat > /tmp/signing.kts <<KTS
               signingConfigs {
                   create("release") {
