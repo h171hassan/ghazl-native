@@ -33,8 +33,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # نسخة Flutter مثبّتة: البناء بـ channel: stable كان بيغيّر الأداة بين تشغيل
+      # وتشغيل، فأي إعادة بناء بتطلع ببصمة مختلفة. 3.50.4 هي اللي بُنيت بيها 2.7.5/2.7.6.
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
