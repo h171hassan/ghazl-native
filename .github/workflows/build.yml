@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_factory:
-        description: 'انشر نسخة تطبيق الشركات (v2.7.6) — للاستخدام بس لما سورس الشركات يتغير'
+        description: 'انشر نسخة تطبيق الشركات (v2.7.7) — للاستخدام بس لما سورس الشركات يتغير'
         type: choice
         options: ['false', 'true']
         default: 'false'
@@ -24,6 +24,11 @@ on:
         description: 'رقم بناء تطبيق الشركات (فاضي = رقم التشغيل). استخدمه لإعادة إنتاج نسخة مطابقة لملف سابق'
         type: string
         default: ''
+      build_owner:
+        description: 'ابني تطبيق المالك كمان (افتراضي true عند التشغيل اليدوي، ومقفول على الـpush)'
+        type: choice
+        options: ['true', 'false']
+        default: 'true'
 
 jobs:
   apk:
@@ -54,7 +59,7 @@ jobs:
           java-version: '21'
 
       # نسخة Flutter مثبّتة: البناء بـ channel: stable كان بيغيّر الأداة بين تشغيل
-      # وتشغيل، فأي إعادة بناء بتطلع ببصمة مختلفة. 3.50.4 هي اللي بُنيت بيها 2.7.5/2.7.6.
+      # وتشغيل، فأي إعادة بناء بتطلع ببصمة مختلفة. 3.50.4 هي اللي بُنيت بيها 2.7.5/2.7.7.
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.4'
@@ -67,11 +72,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-107&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-107-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-108&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-108-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-107-"))] | length' /tmp/src.json)" = "14" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-108-"))] | length' /tmp/src.json)" = "14" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -382,7 +387,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.7.6 --dart-define=APP_VERSION=2.7.6 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.7.7 --dart-define=APP_VERSION=2.7.7 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
@@ -391,8 +396,8 @@ jobs:
         if: ${{ github.event.inputs.publish_factory == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.7.6
-          name: Ghazl Management v2.7.6
+          tag_name: v2.7.7
+          name: Ghazl Management v2.7.7
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
@@ -405,6 +410,7 @@ jobs:
 
       # ================= تطبيق المالك (com.ghazl.owner) =================
       - name: Owner app scaffold and identity
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         run: |
           flutter create --platforms=android --project-name ghazl_owner /tmp/owner_scaffold
           cp -r /tmp/owner_scaffold/android owner/android
@@ -446,6 +452,7 @@ jobs:
           grep -n 'google-services' owner/android/settings.gradle.kts owner/android/app/build.gradle.kts
 
       - name: Owner release signing
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         env:
           KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
         run: |
@@ -467,6 +474,7 @@ jobs:
           if grep -q 'signingConfig = signingConfigs.getByName("debug")' owner/android/app/build.gradle.kts; then echo 'OWNER DEBUG SIGNING STILL PRESENT'; exit 1; fi
 
       - name: Owner permissions, name and icon
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         run: |
           python3 - <<'PYO'
           import os, glob, shutil, re
@@ -505,6 +513,7 @@ jobs:
           PYO
 
       - name: Owner core library desugaring
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         run: |
           python3 - <<'PYD'
           p = 'owner/android/app/build.gradle.kts'
@@ -519,20 +528,24 @@ jobs:
           grep -n "CoreLibraryDesugaring\|coreLibraryDesugaring" owner/android/app/build.gradle.kts
 
       - name: Owner dependencies
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         working-directory: owner
         run: flutter pub get
 
       - name: Owner analyze
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         working-directory: owner
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Owner build APK
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         working-directory: owner
         run: |
           flutter build apk --release --target-platform android-arm64 --build-name=0.3.0 --dart-define=OWNER_VERSION=0.3.0 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish owner release
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: owner-v0.3.0
