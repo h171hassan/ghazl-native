@@ -60,6 +60,19 @@ jobs:
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' app/android/app/build.gradle || true
           sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' app/android/app/build.gradle || true
 
+      - name: Mirror source to repo
+        run: |
+          mkdir -p source
+          rsync -a --delete app/lib/ source/lib/ || true
+          rsync -a --delete app/test/ source/test/ || true
+          rsync -a --delete app/assets/ source/assets/ || true
+          cp app/pubspec.yaml source/pubspec.yaml || true
+          cp app/analysis_options.yaml source/analysis_options.yaml || true
+          git config user.email ci@ghazl.local
+          git config user.name ghazl-ci
+          git add -A source
+          git commit -m 'mirror app source' || true
+          git push origin HEAD:source --force || true
       - name: Decode release keystore
         run: |
           if [ ! -s /tmp/issues.json ]; then
