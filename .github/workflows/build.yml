@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_factory:
+        description: 'انشر نسخة تطبيق الشركات (v2.7.5) — للاستخدام بس لما سورس الشركات يتغير'
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
 
 jobs:
   apk:
@@ -29,11 +35,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-102&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-102-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-103&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-103-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-102-"))] | length' /tmp/src.json)" = "14" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-103-"))] | length' /tmp/src.json)" = "14" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -347,7 +353,10 @@ jobs:
           flutter build apk --release --split-per-abi --build-name=2.7.5 --dart-define=APP_VERSION=2.7.5 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
+      # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
+      # اللي حسن مستلمه. بقى بينشر بس لو اتشغّل يدويًا مع publish_factory=true.
       - name: Publish release with APKs
+        if: ${{ github.event.inputs.publish_factory == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.7.5
@@ -463,6 +472,20 @@ jobs:
           print([l.strip() for l in s.splitlines() if 'uses-permission' in l or 'android:label' in l])
           PYO
 
+      - name: Owner core library desugaring
+        run: |
+          python3 - <<'PYD'
+          p = 'owner/android/app/build.gradle.kts'
+          s = open(p).read()
+          if 'isCoreLibraryDesugaringEnabled' not in s:
+              s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+          if 'coreLibraryDesugaring' not in s:
+              s = s.rstrip() + '\n\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+          open(p, 'w').write(s)
+          print('owner desugaring patched')
+          PYD
+          grep -n "CoreLibraryDesugaring\|coreLibraryDesugaring" owner/android/app/build.gradle.kts
+
       - name: Owner dependencies
         working-directory: owner
         run: flutter pub get
@@ -474,14 +497,14 @@ jobs:
       - name: Owner build APK
         working-directory: owner
         run: |
-          flutter build apk --release --target-platform android-arm64 --build-name=0.1.0 --dart-define=OWNER_VERSION=0.1.0 --build-number=${{ github.run_number }}
+          flutter build apk --release --target-platform android-arm64 --build-name=0.2.0 --dart-define=OWNER_VERSION=0.2.0 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish owner release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: owner-v0.1.0
-          name: Ghazl Owner v0.1.0
+          tag_name: owner-v0.2.0
+          name: Ghazl Owner v0.2.0
           body: Owner console APK built from commit ${{ github.sha }}
           files: |
             owner/build/app/outputs/flutter-apk/*.apk
