@@ -266,18 +266,6 @@ jobs:
           head -20 app/android/settings.gradle.kts
           head -12 app/android/app/build.gradle.kts
 
-      - name: Call UI attributes
-        run: |
-          python3 - <<'PYC'
-          p = 'app/android/app/src/main/AndroidManifest.xml'
-          s = open(p).read()
-          if 'showWhenLocked' not in s:
-              s = s.replace('<activity', '<activity android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleTop"', 1)
-              open(p, 'w').write(s)
-          print('call ui patched')
-          PYC
-          grep -c showWhenLocked app/android/app/src/main/AndroidManifest.xml
-
       - name: Disable release lint
         run: |
           python3 - <<'PY2'
