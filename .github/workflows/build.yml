@@ -38,8 +38,8 @@ jobs:
         run: |
           git config user.email ci@ghazl.local
           git config user.name ghazl-ci
-          git rm -r --ignore-unmatch artifacts/v275 || true
-          rm -rf artifacts/v275
+          git rm -r --ignore-unmatch artifacts/v275 "source.zip" "source (2).zip" || true
+          rm -rf artifacts/v275 "source.zip" "source (2).zip"
           if git diff --cached --quiet && git diff --quiet; then
             echo 'nothing to clean'
           else
