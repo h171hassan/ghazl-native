@@ -10,6 +10,11 @@ on:
         type: choice
         options: ['false', 'true']
         default: 'false'
+      restore_factory_asset:
+        description: 'رجّع ملف v2.7.5 الأصلي (dc5f866c…) مكان الموجود في الريل'
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
       factory_build_number:
         description: 'رقم بناء تطبيق الشركات (فاضي = رقم التشغيل). استخدمه لإعادة إنتاج نسخة مطابقة لملف سابق'
         type: string
@@ -39,11 +44,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-104&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-104-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-105&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-105-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-104-"))] | length' /tmp/src.json)" = "14" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-105-"))] | length' /tmp/src.json)" = "14" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -513,3 +518,29 @@ jobs:
           files: |
             owner/build/app/outputs/flutter-apk/*.apk
             owner/build/app/outputs/flutter-apk/SHA256SUMS.txt
+
+      # ---- إرجاع ملف v2.7.5 الأصلي (اتقسم لجزئين في المستودع لأن الرفع محدود بـ25 ميجا) ----
+      - name: Restore original v2.7.5 asset
+        if: ${{ github.event.inputs.restore_factory_asset == 'true' }}
+        run: |
+          test -s artifacts/v275/part-0 || (echo 'RESTORE PART 0 MISSING'; exit 1)
+          test -s artifacts/v275/part-1 || (echo 'RESTORE PART 1 MISSING'; exit 1)
+          mkdir -p /tmp/restore
+          cat artifacts/v275/part-0 artifacts/v275/part-1 > /tmp/restore/app-arm64-v8a-release.apk
+          cp artifacts/v275/SHA256SUMS.txt /tmp/restore/SHA256SUMS.txt
+          ls -l /tmp/restore
+          ACT=$(sha256sum /tmp/restore/app-arm64-v8a-release.apk | cut -d' ' -f1)
+          echo "restored sha=$ACT"
+          test "$ACT" = "dc5f866c7e5983b3cd84d33a74688bc5a4cb6788914ac28413a90ec99e841987" || (echo 'RESTORED FILE HASH MISMATCH'; exit 1)
+
+      - name: Publish restored v2.7.5 asset
+        if: ${{ github.event.inputs.restore_factory_asset == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.7.5
+          name: Ghazl Management v2.7.5
+          body: APK release build from commit 33b5d6b (restored to the exact delivered file)
+          overwrite_files: true
+          files: |
+            /tmp/restore/app-arm64-v8a-release.apk
+            /tmp/restore/SHA256SUMS.txt
