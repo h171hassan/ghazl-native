@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_factory:
-        description: 'انشر نسخة تطبيق الشركات (v2.11.3) — للاستخدام بس لما سورس الشركات يتغير'
+        description: 'انشر نسخة تطبيق الشركات (v2.11.4) — للاستخدام بس لما سورس الشركات يتغير'
         type: choice
         options: ['false', 'true']
         default: 'false'
@@ -110,11 +110,29 @@ jobs:
           rsync -a --delete app/assets/ source/assets/ || true
           cp app/pubspec.yaml source/pubspec.yaml || true
           cp app/analysis_options.yaml source/analysis_options.yaml || true
+          # بصمة السورس اللي اتبنى منه الـAPK — عشان أي نسخة تبقى قابلة للتتبع.
+          SRC_SHA=$(sha256sum app-source.zip | awk '{print $1}')
+          {
+            echo "version=2.11.4"
+            echo "build=${{ github.event.inputs.factory_build_number }}"
+            echo "source_set=APP-SRC-160"
+            echo "commit=${{ github.sha }}"
+            echo "run=${{ github.run_id }}"
+            echo "source_zip_sha256=$SRC_SHA"
+            echo "date=$(date -u +%FT%TZ)"
+          } > source/BUILD_INFO.txt
           git config user.email ci@ghazl.local
           git config user.name ghazl-ci
           git add -A source
-          git commit -m 'mirror app source' || true
+          git commit -m "mirror app source v2.11.4 build ${{ github.event.inputs.factory_build_number }}" || true
           git push origin HEAD:source --force || true
+
+      - name: Upload source snapshot (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-source-2.11.4-${{ github.event.inputs.factory_build_number }}
+          path: app-source.zip
+          retention-days: 30
       - name: Decode release keystore
         env:
           KEYSTORE_B64: ${{ secrets.APP_KEYSTORE_B64 }}
@@ -431,7 +449,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.11.3 --dart-define=APP_VERSION=2.11.3 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.11.4 --dart-define=APP_VERSION=2.11.4 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
@@ -440,8 +458,8 @@ jobs:
         if: ${{ github.event.inputs.publish_factory == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.11.3
-          name: Ghazl Management v2.11.3
+          tag_name: v2.11.4
+          name: Ghazl Management v2.11.4
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
