@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_factory:
-        description: 'انشر نسخة تطبيق الشركات (v2.10.6) — للاستخدام بس لما سورس الشركات يتغير'
+        description: 'انشر نسخة تطبيق الشركات (v2.11.0) — للاستخدام بس لما سورس الشركات يتغير'
         type: choice
         options: ['false', 'true']
         default: 'false'
@@ -72,11 +72,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-150&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-150-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-151&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-151-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-150-"))] | length' /tmp/src.json)" = "15" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-151-"))] | length' /tmp/src.json)" = "15" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -431,7 +431,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.10.6 --dart-define=APP_VERSION=2.10.6 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.11.0 --dart-define=APP_VERSION=2.11.0 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
@@ -440,8 +440,8 @@ jobs:
         if: ${{ github.event.inputs.publish_factory == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.10.6
-          name: Ghazl Management v2.10.6
+          tag_name: v2.11.0
+          name: Ghazl Management v2.11.0
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
