@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_factory:
-        description: 'انشر نسخة تطبيق الشركات (v2.10.0) — للاستخدام بس لما سورس الشركات يتغير'
+        description: 'انشر نسخة تطبيق الشركات (v2.10.1) — للاستخدام بس لما سورس الشركات يتغير'
         type: choice
         options: ['false', 'true']
         default: 'false'
@@ -285,7 +285,15 @@ jobs:
           if extra:
               i = s.index('>', s.index('<manifest')) + 1
               s = s[:i] + '\n' + extra + s[i:]
+          # شبكة أمان: أي رسالة FCM تيجي من غير channel_id تروح على القناة الصح
+          # بدل القناة الافتراضية الواطية اللي أندرويد بيعملها لوحده.
+          if 'default_notification_channel_id' not in s:
+              import re as _re
+              s = _re.sub(r'(<application[^>]*>)',
+                          r'\1\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="ghazl_messages_v2" />',
+                          s, count=1)
           open(p, 'w', encoding='utf-8').write(s)
+          print('fcm channel:', [l.strip() for l in s.splitlines() if 'default_notification_channel_id' in l])
           print('label:', [l for l in s.splitlines() if 'android:label' in l])
           print('perms:', [l.strip() for l in s.splitlines() if 'uses-permission' in l])
           os.makedirs('app/android/app/src/main/res/xml', exist_ok=True)
@@ -421,7 +429,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.10.0 --dart-define=APP_VERSION=2.10.0 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.10.1 --dart-define=APP_VERSION=2.10.1 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
@@ -430,8 +438,8 @@ jobs:
         if: ${{ github.event.inputs.publish_factory == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.10.0
-          name: Ghazl Management v2.10.0
+          tag_name: v2.10.1
+          name: Ghazl Management v2.10.1
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
@@ -614,6 +622,7 @@ jobs:
           files: |
             /tmp/restore/app-arm64-v8a-release.apk
             /tmp/restore/SHA256SUMS.txt
+
 
 
 
