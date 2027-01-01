@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_factory:
-        description: 'انشر نسخة تطبيق الشركات (v2.11.5) — للاستخدام بس لما سورس الشركات يتغير'
+        description: 'انشر نسخة تطبيق الشركات (v2.11.6) — للاستخدام بس لما سورس الشركات يتغير'
         type: choice
         options: ['false', 'true']
         default: 'false'
@@ -72,11 +72,11 @@ jobs:
           # issues, so older source parts (and the keystore issue) fell outside that window.
           curl -sS -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-163&per_page=100" -o /tmp/src.json
-          jq -r '[.items[] | select(.title | startswith("APP-SRC-163-"))] | sort_by(.title) | .[].body' /tmp/src.json \
+            "https://api.github.com/search/issues?q=repo:${{ github.repository }}+in:title+APP-SRC-164&per_page=100" -o /tmp/src.json
+          jq -r '[.items[] | select(.title | startswith("APP-SRC-164-"))] | sort_by(.title) | .[].body' /tmp/src.json \
             | tr -d '\n' | base64 -d > app-source.zip
           unzip -l app-source.zip | tail -4
-          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-163-"))] | length' /tmp/src.json)" = "15" || (echo 'SOURCE PARTS MISSING'; exit 1)
+          test "$(jq -r '[.items[] | select(.title | startswith("APP-SRC-164-"))] | length' /tmp/src.json)" = "15" || (echo 'SOURCE PARTS MISSING'; exit 1)
 
       - name: Scaffold android and unpack source
         run: |
@@ -113,9 +113,9 @@ jobs:
           # بصمة السورس اللي اتبنى منه الـAPK — عشان أي نسخة تبقى قابلة للتتبع.
           SRC_SHA=$(sha256sum app-source.zip | awk '{print $1}')
           {
-            echo "version=2.11.5"
+            echo "version=2.11.6"
             echo "build=${{ github.event.inputs.factory_build_number }}"
-            echo "source_set=APP-SRC-163"
+            echo "source_set=APP-SRC-164"
             echo "commit=${{ github.sha }}"
             echo "run=${{ github.run_id }}"
             echo "source_zip_sha256=$SRC_SHA"
@@ -124,13 +124,13 @@ jobs:
           git config user.email ci@ghazl.local
           git config user.name ghazl-ci
           git add -A source
-          git commit -m "mirror app source v2.11.5 build ${{ github.event.inputs.factory_build_number }}" || true
+          git commit -m "mirror app source v2.11.6 build ${{ github.event.inputs.factory_build_number }}" || true
           git push origin HEAD:source --force || true
 
       - name: Upload source snapshot (artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: app-source-2.11.5-${{ github.event.inputs.factory_build_number }}
+          name: app-source-2.11.6-${{ github.event.inputs.factory_build_number }}
           path: app-source.zip
           retention-days: 30
       - name: Decode release keystore
@@ -449,7 +449,7 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          flutter build apk --release --split-per-abi --build-name=2.11.5 --dart-define=APP_VERSION=2.11.5 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
+          flutter build apk --release --split-per-abi --build-name=2.11.6 --dart-define=APP_VERSION=2.11.6 --build-number=${{ github.event.inputs.factory_build_number || github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       # تنبيه: تشغيل تلقائي على أي push كان بيعيد نشر v2.7.5 ويغيّر بصمة الملف
@@ -458,8 +458,8 @@ jobs:
         if: ${{ github.event.inputs.publish_factory == 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.11.5
-          name: Ghazl Management v2.11.5
+          tag_name: v2.11.6
+          name: Ghazl Management v2.11.6
           body: APK release build from commit ${{ github.sha }}
           files: |
             app/build/app/outputs/flutter-apk/*.apk
@@ -603,15 +603,15 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         working-directory: owner
         run: |
-          flutter build apk --release --target-platform android-arm64 --build-name=0.3.0 --dart-define=OWNER_VERSION=0.3.0 --build-number=${{ github.run_number }}
+          flutter build apk --release --target-platform android-arm64 --build-name=0.4.0 --dart-define=OWNER_VERSION=0.4.0 --build-number=${{ github.run_number }}
           cd build/app/outputs/flutter-apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish owner release
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_owner != 'false' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: owner-v0.3.0
-          name: Ghazl Owner v0.3.0
+          tag_name: owner-v0.4.0
+          name: Ghazl Owner v0.4.0
           body: Owner console APK built from commit ${{ github.sha }}
           files: |
             owner/build/app/outputs/flutter-apk/*.apk
