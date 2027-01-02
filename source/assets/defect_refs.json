@@ -1,0 +1,443 @@
+[
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 1.0,
+  "defect_length_max_cm": 11.0,
+  "probable_location": "السلندر او سير محرك السحب/ Cylinder or input shaft draft motor belt",
+  "cause": "نقرة فى السلندر او قمع غير مناسب او وجود تلف او ارتخاء او تآكل فى سير محرك السحب او العامود الناقل لعلبة التروس",
+  "solution": "افحص السلندر وغير القمع وفحص سير محرك السحب والعامود الناقل لعلبة التروس",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 12.0,
+  "defect_length_max_cm": 18.0,
+  "probable_location": "الليكر ان او سير وعامود اسطوانة التسليم/ Licker in or delivery roller belt output shaft",
+  "cause": "تآكل أسنان سلك الليكر إن أو وجود \"رايش\" او وجود اهتزازات وعيوب فى سير اسطوانة خروج الشريط او العامود الخارج من علبة التروس",
+  "solution": "فحص حالة السلك وتنظيفة من الرايش و العوادم أو استخدام الحجر لتنعيم أي خشونة طارئة وفحص السيور وعامود نقل الحركة.",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 19.0,
+  "defect_length_max_cm": 19.0,
+  "probable_location": "بكرات السحب (سير الشاشة) او التروس المزدوجة السفلية / Calender Rollers or lower double gear set",
+  "cause": "تأكل فى بكرات سير الشاشة او وجود تآكل فى اسنان التروس او انحراف فى مركز دوران التروس الوسيطة السفلية",
+  "solution": "افحص بكرات السحب ونظافة الماكينة وافحص ترسين نقل الحركة التروس الوسيطة السفلية",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 20.0,
+  "defect_length_max_cm": 20.0,
+  "probable_location": "مسار التروس الوسيطة العلوية او سير اسطوانات التجريد والتسليم / Uper intermediate gear or delivery and stripping rollers drive",
+  "cause": "وجود رايش او عدم تشحيم او تآكل ميكانيكى فى التروس الوسيطة لنقل الحركة او وجود تلف فى بكرات الحركة لدرافيل التغذية والجرايد العلوية",
+  "solution": "قم بتنظيف وتشحيم التروس وتأكد من عدم وجود تآكل ميكانيكى فى التروس الوسيطة لنقل الحركة او وجود تلف فى بكرات الحركة لدرافيل التغذية والجرايد العلوية",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 21.0,
+  "defect_length_max_cm": 22.0,
+  "probable_location": "طنابير ونواقل سير الحركة / Uper drive pullers and belts",
+  "cause": "ارتخاء او تلف سطحى فى السيور وطنابير نقل الحركة الموصلة بالمحرك العلوى",
+  "solution": "استبدال السيور التالفة والطنابير المسببة للعيب",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 23.0,
+  "defect_length_max_cm": 25.0,
+  "probable_location": "بكرات توجيه سير قرص الرص السفلية او البكرة الوسيطة / Intermediate coupling pulley or coiler belt guiding pulleys",
+  "cause": "تلف رولمان بلى البكرات الموجهه لحركة سير قرص الرص السفلى عند صندوق التجميع او عدم اتزان وتآكل فى البكرة الميكانيكية الوسيطة لنقل الحركة",
+  "solution": "تغيير الرولمان بلى التالف وفحص حركة وشد السيور وفحص نقاط نقل الحركة لمنطقة الرص الدوارة عند قاعدة الاسطوانة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 26.0,
+  "defect_length_max_cm": 30.0,
+  "probable_location": "بكرة التوجيه السفلية / Lower guide pully",
+  "cause": "اهتزازات فى بكرة التوجيه السفلية الموصلة لنظام حركة قرص الرص",
+  "solution": "افحص وضع بكرة التوجيه السفلية وحالة نقل الحركة لقرص الرص",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 31.0,
+  "defect_length_max_cm": 40.0,
+  "probable_location": "سير الشاشة / Calender",
+  "cause": "تلف سير الشاشة او نواقل الحركة",
+  "solution": "افحص سير الشاشة وغيره اذا كان تالفا او به قطع يؤثر على انتظامية الشريط وافحص دولاب التروس والسيور اللازمة لنقل الحركة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 41.0,
+  "defect_length_max_cm": 43.0,
+  "probable_location": "عامود حركة المحرك العلوى / Upper motor shaft drive",
+  "cause": "اعوجاج فى عامود الدوران او تلف فى كراسي التحميل الخاصة بموتور السحب والتغذية",
+  "solution": "افحص عامود نقل الحركة من الموتور الرئيسي العلوى وقم بقياس جهد الموتور للتاكد من دقته فى العمل المطلوب",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 44.0,
+  "defect_length_max_cm": 45.0,
+  "probable_location": "درافيل السحب الوسطى والتغذية او عامود السحب الخلفى / Middle or bottom drafting rollers-back draft shaft",
+  "cause": "انحناء فى درافيل للتغذية او تلف فى غطاء الدرفيل او وجود تآكل او انحراف فى رولمان بلى عامود نقل الحركة الخلفى من منطقة السحب",
+  "solution": "استبدل الرولمان بلى التالف او غطاء الدرفيل التالف وافحص حالة الجزء المشار اليه",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 46.0,
+  "defect_length_max_cm": 50.0,
+  "probable_location": "الدوفر او اسطوانات التفتيح / Doffer or Licker-in cylender Taker-in",
+  "cause": "عدم نظافة سلك الدوفر او عدم اتزان وتآكل ميكانيكي فى رولمان بلى اسطوانات التغذبة والتفتيح (ليكر-ان)",
+  "solution": "افحص سلك الدوفر وتأكد من نظافته وافحص اسطوانات السحب والتغذية ورولمان بلى الليكر-ان",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 51.0,
+  "defect_length_max_cm": 60.0,
+  "probable_location": "عامود السحب الامامى / Front draft shaft",
+  "cause": "اهتزاز او اعوجاج فى عامود السحب الامامى المدمج بخرج الماكينة",
+  "solution": "افحص المنطقة المشار اليها لحل المشكلة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 61.0,
+  "defect_length_max_cm": 85.0,
+  "probable_location": "عامود درفيل النقل الوسيط / intermediate transfer roller",
+  "cause": "عدم اتزان ميكانيكي فى عامود النقل الوسيط بين السحب والتجميع",
+  "solution": "افحص المنطقة المشار اليها لاكتشاف العيب واصلاحه",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 86.0,
+  "defect_length_max_cm": 96.0,
+  "probable_location": "قاعدة قرص الرص او الكويلر / Coiler base or can drive",
+  "cause": "عيب ميكانيكي فى حركة الكويلر المسئول عن لف الشريط داخل الاسطوانة",
+  "solution": "افحص سير الكويلر وقاعدة الاسطوانة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 97.0,
+  "defect_length_max_cm": 100.0,
+  "probable_location": "الفلاتس او العامود الرئيسي لنظام السحب / Card flats or main drafting drive shaft",
+  "cause": "تلف جرايد الكرد او وجود عيب فى عامود التوصيل الرئيسي لنظام السحب والتجميع",
+  "solution": "افحص الفلاتس (غالبا مايكون هذا العيب ناتج عن سوء حالة الكسوة ) وافحص نظام السحب والتجميع من حركة الماتور الرئيسي وناقلات الحركة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 101.0,
+  "defect_length_max_cm": 125.0,
+  "probable_location": "درفيل السحب العلوى / Top delivery drafting rollers",
+  "cause": "اتساخ او تآكل او عيب دوران فى درفيل الخروج والتسليم العلوى لشريط الكرد",
+  "solution": "افحص حالة الدرفيل العلوى ونظف الماكينة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 126.0,
+  "defect_length_max_cm": 150.0,
+  "probable_location": "معامل السحب الوسيط / Intermediate draft passagr",
+  "cause": "تشتت فى الشعيرات او عيب حاصل فى منطقة السحب الوسيطة بين المراحل",
+  "solution": "افحص مسافات الماكينة واعادة معايرتها باستخدام الفبلر بضبط المسافات المناسبة للخامة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 151.0,
+  "defect_length_max_cm": 190.0,
+  "probable_location": "عامود الدوران الرئيسي للمحرك السفلى / Lower main motor drive shaft",
+  "cause": "عيب فى الدوران (رولمان بلى) او عدم اتزان عامود موتور الحركة الرئيسي السفلى",
+  "solution": "افحص اجزاء الحركة الرئيسية",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 191.0,
+  "defect_length_max_cm": 260.0,
+  "probable_location": "السير الناقل السفلى لقرص الرص / Bottom coiler drive belt",
+  "cause": "عيب متكرر فى السير الناقل السفلى لقرص الرص",
+  "solution": "فحص السير قد تكون الوصلة غير مستوية او تالفة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 261.0,
+  "defect_length_max_cm": 350.0,
+  "probable_location": "درفيل التغذية-التجريد-الدوفر / Doffer-stripping rollers",
+  "cause": "عيب ميكانيكي فى حركة اسطوانة الدوفر او الدرفيل الوسيطة",
+  "solution": "افحص حركة الدوفر والنظافة",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 351.0,
+  "defect_length_max_cm": 450.0,
+  "probable_location": "اسطوانة التغذية الرئيسية / Main feed roller",
+  "cause": "انحناء او تلف فى اسطوانة تغذية الخام",
+  "solution": "افحص منطقة التغذية الرئيسية",
+  "notes": ""
+ },
+ {
+  "machine_type": "carding",
+  "defect_length_min_cm": 451.0,
+  "defect_length_max_cm": 900.0,
+  "probable_location": "السلندر الرئيسي للماكينة / Main carding cylinder",
+  "cause": "عدم اتزان ميكانيكي او تآكل او تلف دورى على السلندر الرئيسي للماكينة",
+  "solution": "افحص كسوة السلندر",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 1.0,
+  "defect_length_max_cm": 5.0,
+  "probable_location": "القمع او الدليل / Suppression or evidence",
+  "cause": "تراكم العوادم",
+  "solution": "استبدال القمع والدليل او تنظيفهما ان كانت المشكلة ناتجة عن تراكم الترسيبات و العوادم(ملحوظة: قد يظهر العيب على طول 150:200 سم ويكون السبب نظافة الدليل وقرص الرص نتيجة تجمع الشريط)",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 6.0,
+  "defect_length_max_cm": 15.0,
+  "probable_location": "السلندر الامامى / Front roller",
+  "cause": "تلف البنذ الامامى او السلندر الحديد",
+  "solution": "غير كسوة البنذ وقم بفحص السلندر الامامى",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 16.0,
+  "defect_length_max_cm": 20.0,
+  "probable_location": "تموجات السحب / Drafting waves",
+  "cause": "حركة غير منتظمة او مسافات غير مناسبة",
+  "solution": "مراجعة سيور نقل الحركة وسير الاوتوليفلر ومراجعة المسافات (يظهر العيب على الرسم بشكل تموجات عريضة اذا ظهر العيب على شكل قمة حادة يكون مصدر العيب ميكانيكيا)",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 21.0,
+  "defect_length_max_cm": 25.0,
+  "probable_location": "سلندرات السحب / Rollers",
+  "cause": "لامركزية فى السلندرات (اهتزازات فى السلندر)",
+  "solution": "فحص مركزية واستقرار حركة السلندرات وحالة كراسي السلندر والضواغط (غالبا يصحبها عيوب اختلافات النمرة بنسبة 1% تقريبا)",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 26.0,
+  "defect_length_max_cm": 35.0,
+  "probable_location": "صندوق السحب الرئيسي / Drawbox drive",
+  "cause": "قد يكون تلف سير او ترس او خطأ فى معايرة حساس النمرة",
+  "solution": "قم بفحص السيور والتروس ومعايرة الماكينة لضبط السحب المناسب",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 36.0,
+  "defect_length_max_cm": 50.0,
+  "probable_location": "السلندر الاوسط / Middle roller",
+  "cause": "البنذ او السلندر الاوسط",
+  "solution": "غير البنذ او الكسوة تحتاج الى تجليخ / قم بفحص السلندر الحديد",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 51.0,
+  "defect_length_max_cm": 65.0,
+  "probable_location": "البنذ او السلندر الخلفى / Back roller",
+  "cause": "تلف البنذ او الكسوة او تلف فى السلندر الحديد",
+  "solution": "افحص البنذ وقم بتجليخه ان كان يحتاج للتجليخ وافحص استقرار حركة السلندر الخلفى",
+  "notes": ""
+ },
+ {
+  "machine_type": "drawing",
+  "defect_length_min_cm": 66.0,
+  "defect_length_max_cm": 120.0,
+  "probable_location": "تجمع الشريط او وجود عيب فى مجموعة الهواء/ Overlapping",
+  "cause": "وجود عائق فى مجرى الشريط",
+  "solution": "افحص مجرى الشريط ونظافة الماكينة والكريل (دائما ماتكون مصحوبة باختلافات كبيرة فى النمرة) تاكد من عدم وجود تسريب هواء فى الماكينة",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 1.0,
+  "defect_length_max_cm": 5.0,
+  "probable_location": "دبلة الغزل / Ring Traveller",
+  "cause": "تلوث المبروم أو الدبلة",
+  "solution": "تنظيف الدبلة واستبدالها",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 6.0,
+  "defect_length_max_cm": 12.0,
+  "probable_location": "البنذ او السلندر الأمامى / Top or bottom delivery roller",
+  "cause": "تلف البنذ الأمامى او عيب فى السلندر",
+  "solution": "استبدال البنذ او تجليخه وافحص السلندر وتأكد من استقامة السلندر وعدم وجود رفة (ملحوظة: اذا كانت موجات السحب على الرسم بيضاوية تكون المشكلة ناتجة عن منطقة السحب الرئيسية او الضغط خفيف ـ فى هذه الحالة راجع الضغط المؤثر على السلندر)",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 13.0,
+  "defect_length_max_cm": 15.0,
+  "probable_location": "تموجات السحب / Drafting waves",
+  "cause": "عدم انتظامية فى تفتيح المبروم",
+  "solution": "فحص منطقة السحب الامامية وطريقة تفتيح المبروم ومراجعة الضغط المؤثر على السلندر الأمامى",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 16.0,
+  "defect_length_max_cm": 20.0,
+  "probable_location": "المبروم / Roving",
+  "cause": "تذبذب في تغذية الخام",
+  "solution": "فحص مغذي الشريط (كزبلانكا) وفحص دليل المبروم ان لم تكن المشكلة فى احد القطع المؤثرة على السحب افحص جودة ماكينة البرم",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 21.0,
+  "defect_length_max_cm": 30.0,
+  "probable_location": "السحب الخلفى / Break draft",
+  "cause": "سحب خلفى غير مناسب",
+  "solution": "افحص الاجزاء المسئولة عن السحب الخلفى واختبر حركة السلندرات وتروس نقل الحركة لمنطقة السحب الخلفية وتأكد من اختيار سحب خلفى مناسب لبرمات المبروم (ملحوظة: قد تنتج هذه المشكلة نتيجة ان مسافات السلندرات غير مناسبة لمواصفات الخامة وطول الشعيرات)",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 31.0,
+  "defect_length_max_cm": 40.0,
+  "probable_location": "السلندر الاوسط / Middle roller",
+  "cause": "حركة السلندر الاوسط غير منتظمة",
+  "solution": "افحص السلندر الاوسط وترس حركة السلندر",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 41.0,
+  "defect_length_max_cm": 45.0,
+  "probable_location": "صندوق السحب الرئيسي / Drawbox drive",
+  "cause": "حركة غير مستقرة",
+  "solution": "افحص الجيربوكس وتروس الحركة (ملحوظة: قد تنتج المشكلة عن تلف شريط المرادن)",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 46.0,
+  "defect_length_max_cm": 55.0,
+  "probable_location": "البنذ او السلندر الخلفى / Back roller",
+  "cause": "تلف البنذ او السلندر الخلفى",
+  "solution": "افحص منطقة العيب واستبدل التالف وفحص حالة واستقامة السلندر الخلفى",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 56.0,
+  "defect_length_max_cm": 65.0,
+  "probable_location": "الابرون العلوى / Top Appron",
+  "cause": "خلل في عملية التسليم او تلف الابرون العلوى",
+  "solution": "استبدل الابرون العلوى",
+  "notes": ""
+ },
+ {
+  "machine_type": "spinning",
+  "defect_length_min_cm": 66.0,
+  "defect_length_max_cm": 90.0,
+  "probable_location": "الابرون السفلى / Bottom Appron",
+  "cause": "تلف الابرون السفلى",
+  "solution": "استبدل الابرون السفلى (ملحوظة: قد ينتج العيب نتيجة وجود عوادم تعيق حركة الابرون او تلف شداد الابرون)",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 1.0,
+  "defect_length_max_cm": 9.0,
+  "probable_location": "ريشة البرم / flyer",
+  "cause": "تلف ريشة البرم",
+  "solution": "استبدال الريشة ( قد تنتج هذه المشكلة نتيجة تلف التويست كاب حيث يكبر حجم البكرة فتحتك بالريشة تؤدي الى اتلافها واتلاف جودة المبروم وهذه الحالة تكون معروفة بعدم اكتمال البرمات المطلوبة)",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 10.0,
+  "defect_length_max_cm": 14.0,
+  "probable_location": "البنذ الأمامى او السلندر / front up or bottom roller",
+  "cause": "تلف البنذ الأمامى او السلندر",
+  "solution": "استبدل البنذ او قم بتجليخه وافحص حالة السلندر",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 15.0,
+  "defect_length_max_cm": 20.0,
+  "probable_location": "الضغط خفيف جدا / slight pressure",
+  "cause": "ضغط غير مناسب",
+  "solution": "راجع الضغط المؤثر على منطقة السحب الرئيسية",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 21.0,
+  "defect_length_max_cm": 35.0,
+  "probable_location": "تموجات السحب / drafting waves",
+  "cause": "تموجات سحب عريضة سببها عدم استقرار الحركة او مسافات غير مناسبة",
+  "solution": "راقب حركة التغذية ونظافة الكريل وافحص المسافات البينية وقم بضبط مسافات مناسبة للخامة وطول الشعيرات",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 36.0,
+  "defect_length_max_cm": 40.0,
+  "probable_location": "التغذية / creel",
+  "cause": "خلل فى تفتيح الخامة",
+  "solution": "راجع نظافة الماكينة وراقب سحب الشريط للتاكد من عدم وجود خلل فى التفتيح وافحص جودة شريط السحب",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 41.0,
+  "defect_length_max_cm": 45.0,
+  "probable_location": "البنذ الخلفى او السلندر / back up or bottom roller",
+  "cause": "تلف البنذ الخلفى",
+  "solution": "استبدل البنذ الخلفى او قم بتجليخه وافحص حالة السلندر",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 46.0,
+  "defect_length_max_cm": 55.0,
+  "probable_location": "صندوق السحب الرئيسي / Drawbox drive",
+  "cause": "حركة غير منتظمة",
+  "solution": "افحص حركة التروس والسيور",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 56.0,
+  "defect_length_max_cm": 70.0,
+  "probable_location": "الابرون العلوى / up apron",
+  "cause": "تلف الابرون العلوى",
+  "solution": "استبدل الابرون العلوى",
+  "notes": ""
+ },
+ {
+  "machine_type": "twisting",
+  "defect_length_min_cm": 71.0,
+  "defect_length_max_cm": 90.0,
+  "probable_location": "الابرون السفلى / bottom appron",
+  "cause": "تلف الابرون السفلى",
+  "solution": "استبدل الابرون السفلى",
+  "notes": ""
+ }
+]

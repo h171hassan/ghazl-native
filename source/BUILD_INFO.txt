@@ -1,0 +1,7 @@
+version=2.11.6
+build=2175
+source_set=APP-SRC-169
+commit=b9d39ebb19a0ea0f039e67a5c3d7aacf7fb03352
+run=53289193708
+source_zip_sha256=e3f162700cda2b96ce304c099f365950bb3f67d7f52e8289c4e9c28c2fdf6673
+date=2027-01-02T11:11:56Z
